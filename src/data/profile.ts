@@ -40,11 +40,8 @@ export const PROFILE = {
   linkedinHandle: 'in/madhavan-02jan2006',
   resumeUrl: '/Madhavan_K_Resume.pdf',
   resumeFileName: 'Madhavan_K_Resume.pdf',
-  /**
-   * Drop your own portrait at /public/profile-photo.jpg to display it automatically
-   * in the Hero glass composition without changing any component code.
-   */
-  localProfilePhotoPath: '/profile-photo.jpg',
+  /** User portrait stored in /public/assets/aistudio */
+  localProfilePhotoPath: '/assets/aistudio/Passport_size_pic_32ac9664.jpg',
   heroArtwork: '/src/assets/images/hero_glass_sculpture_1796208602447.jpg',
   aboutParagraphs: [
     'I am Madhavan K, an Artificial Intelligence and Data Science undergraduate at V.S.B Engineering College.',

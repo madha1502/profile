@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
@@ -7,7 +7,6 @@ import {
   Github,
   Linkedin,
   Mail,
-  Upload,
 } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 
@@ -15,9 +14,7 @@ const CORE_ORBIT_STACK = ['React', 'Java · Spring Boot', 'Python · FastAPI', '
 
 export const Hero: React.FC = () => {
   const [roleIndex, setRoleIndex] = useState(0);
-  const [customPhoto, setCustomPhoto] = useState<string | null>(null);
-  const [localPhotoAvailable, setLocalPhotoAvailable] = useState<boolean>(true);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [photoLoadedError, setPhotoLoadedError] = useState<boolean>(false);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -26,24 +23,10 @@ export const Hero: React.FC = () => {
     return () => window.clearInterval(interval);
   }, []);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setCustomPhoto(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
   const scrollToProjects = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const displayedPhoto = customPhoto ?? (localPhotoAvailable ? PROFILE.localProfilePhotoPath : null);
 
   return (
     <section
@@ -219,53 +202,25 @@ export const Hero: React.FC = () => {
                   className="absolute w-52 h-52 sm:w-60 sm:h-60 rounded-full border border-dashed border-[#B7C4D8]/15"
                 />
 
-                {/* Backdrop 3D Glass Sculpture */}
-                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl overflow-hidden border border-white/[0.12] bg-[#111318] shadow-2xl">
+                {/* Portrait Frame */}
+                <div className="relative w-56 h-64 sm:w-64 sm:h-72 rounded-3xl overflow-hidden border border-white/[0.14] bg-[#111318] shadow-2xl">
                   <img
-                    src={PROFILE.heroArtwork}
-                    alt="Abstract brushed titanium and translucent optical glass orbital sculpture"
+                    src={photoLoadedError ? PROFILE.heroArtwork : PROFILE.localProfilePhotoPath}
+                    alt="Madhavan K portrait"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover opacity-90"
+                    onError={() => setPhotoLoadedError(true)}
+                    className="w-full h-full object-cover object-[50%_18%]"
                   />
 
-                  {/* Configurable Local Profile Photo Overlay (loads /public/profile-photo.jpg or local preview) */}
-                  {displayedPhoto && (
-                    <img
-                      src={displayedPhoto}
-                      alt="Madhavan K portrait"
-                      referrerPolicy="no-referrer"
-                      onError={() => setLocalPhotoAvailable(false)}
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  )}
-
-                  {/* Measured bottom contrast scrim + Monogram / Photo Config Control */}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#08090C]/90 via-[#08090C]/45 to-transparent p-3.5 flex items-end justify-between">
-                    <div>
-                      <p className="font-display text-sm font-semibold text-white leading-tight">
-                        {PROFILE.name}
-                      </p>
-                      <p className="text-[11px] text-[#A1A1AA]">
-                        {PROFILE.location}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[#F5F5F7] bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.14] backdrop-blur-md transition-colors"
-                      title="Preview your local portrait image (or place public/profile-photo.jpg)"
-                    >
-                      <Upload className="w-3 h-3" />
-                      <span>{customPhoto ? 'Change' : 'Photo'}</span>
-                    </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePhotoUpload}
-                      className="sr-only"
-                      aria-label="Upload local profile portrait preview"
-                    />
+                  {/* Subtle glass sheen & measured bottom contrast scrim */}
+                  <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 rounded-3xl" />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#08090C]/90 via-[#08090C]/45 to-transparent p-4">
+                    <p className="font-display text-sm font-semibold text-white leading-tight">
+                      {PROFILE.name}
+                    </p>
+                    <p className="text-[11px] text-[#D4D4D8]">
+                      {PROFILE.location}
+                    </p>
                   </div>
                 </div>
               </div>
